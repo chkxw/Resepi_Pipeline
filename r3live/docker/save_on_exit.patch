@@ -1,0 +1,35 @@
+--- a/r3live/src/r3live.cpp
++++ b/r3live/src/r3live.cpp
+@@ -86,6 +86,23 @@ Camera_Lidar_queue g_camera_lidar_queue;
+ MeasureGroup Measures;
+ StatesGroup g_lio_state;
+ std::string data_dump_dir = std::string("/mnt/0B3B134F0B3B134F/color_temp_r3live/");
++
++R3LIVE * g_r3live_instance = nullptr;
++
++void sigint_handler(int sig)
++{
++    printf("\n[R3LIVE] Caught SIGINT, saving point cloud map...\n");
++    if (g_r3live_instance != nullptr)
++    {
++        g_r3live_instance->m_map_rgb_pts.save_to_pcd(
++            g_r3live_instance->m_map_output_dir,
++            std::string("/rgb_pt"),
++            g_r3live_instance->m_pub_pt_minimum_views);
++        printf("[R3LIVE] Point cloud saved. Exiting.\n");
++    }
++    ros::shutdown();
++    exit(0);
++}
+
+ int main(int argc, char **argv)
+ {
+@@ -94,6 +111,8 @@ int main(int argc, char **argv)
+     Eigen::initParallel();
+     ros::init(argc, argv, "R3LIVE_main");
+     R3LIVE * fast_lio_instance = new R3LIVE();
++    g_r3live_instance = fast_lio_instance;
++    signal(SIGINT, sigint_handler);
+     ros::Rate rate(5000);
+     bool status = ros::ok();
+     ros::spin();

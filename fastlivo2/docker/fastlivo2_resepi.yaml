@@ -1,0 +1,104 @@
+# FAST-LIVO2 config for RESEPI: Hesai XT-32 + 200 Hz IMU + Sony A5100 camera
+# Based on HILTI22.yaml (same LiDAR) with RESEPI-specific extrinsics and IMU params.
+#
+# KEY ADVANTAGE over LIO-SAM: FAST-LIVO2 uses Sophus (SO(3) Lie algebra) internally,
+# so there is NO gimbal lock at pitch=-90 deg mount orientation.
+
+common:
+  img_topic: "/camera/image"
+  lid_topic: "/hesai/pandar"
+  imu_topic: "/imu/data"
+  img_en: 0                    # 0=LiDAR-inertial only (disable camera for debugging)
+  lidar_en: 1
+  ros_driver_bug_fix: false
+
+extrin_calib:
+  # LiDAR-to-IMU extrinsics (R_lidar_to_imu, t_lidar_origin_in_imu_frame)
+  # Derived from RESEPI mount: pitch=-90 deg + boresight quaternion
+  # R_lidar_to_imu = transpose of R_imu_to_lidar = transpose of (Ry(-90) x R_boresight)
+  extrinsic_T: [0.0, 0.065, 0.0]
+  extrinsic_R: [ 0.004520,  0.000203,  0.999990,
+                -0.002426,  0.999997, -0.000192,
+                -0.999987, -0.002425,  0.004521]
+
+  # Camera-to-LiDAR extrinsics (R_lidar_to_camera, t_lidar_in_camera_frame)
+  # Camera mounted at pitch=-90 deg relative to LiDAR (looking forward)
+  # Lever arm from camera to LiDAR: [0, -0.08, -0.048] in LiDAR frame
+  Rcl: [ 0, -1,  0,
+         0,  0, -1,
+         1,  0,  0]
+  Pcl: [-0.08, -0.048, 0.0]
+
+time_offset:
+  imu_time_offset: 0.0
+  img_time_offset: 0.0
+  exposure_time_init: 0.0
+
+preprocess:
+  hilti_en: false              # Not HILTI dataset
+  point_filter_num: 1          # Keep every point
+  filter_size_surf: 0.3        # Must be >= 0.3 for XT-32 (200m range) to avoid VoxelGrid int overflow
+  lidar_type: 5                # XT32 handler
+  scan_line: 32                # Hesai XT-32 has 32 channels
+  blind: 0.8                   # Ignore points closer than 0.8m
+
+vio:
+  max_iterations: 5
+  outlier_threshold: 500
+  img_point_cov: 500
+  patch_size: 8
+  patch_pyrimid_level: 4
+  normal_en: true
+  raycast_en: false
+  inverse_composition_en: false
+  exposure_estimate_en: true
+  inv_expo_cov: 0.1
+
+imu:
+  imu_en: true
+  imu_int_frame: 30
+  acc_cov: 0.5                 # Higher = trust LiDAR more (HILTI uses 0.5)
+  gyr_cov: 0.01               # RESEPI IMU gyroscope noise
+  b_acc_cov: 0.0001            # Match HILTI
+  b_gyr_cov: 0.0001            # Match HILTI
+
+lio:
+  max_iterations: 5
+  dept_err: 0.02
+  beam_err: 0.05
+  min_eigen_value: 0.001
+  voxel_size: 0.4
+  max_layer: 2
+  max_points_num: 100
+  layer_init_num: [5, 5, 5, 5, 5]
+
+local_map:
+  map_sliding_en: false
+  half_map_size: 100
+  sliding_thresh: 8
+
+uav:
+  imu_rate_odom: false
+  gravity_align_en: false
+
+publish:
+  dense_map_en: true
+  pub_effect_point_en: false
+  pub_plane_en: false
+  pub_scan_num: 1
+  blind_rgb_points: 0.0
+
+evo:
+  seq_name: "resepi"
+  pose_output_en: true         # Output TUM-format trajectory
+
+pcd_save:
+  pcd_save_en: true            # Save point cloud map
+  type: 0
+  colmap_output_en: false
+  filter_size_pcd: 0.3         # Must match filter_size_surf to avoid VoxelGrid overflow
+  interval: 5                  # Save PCD every 5 LiDAR frames
+
+image_save:
+  img_save_en: false
+  interval: 1

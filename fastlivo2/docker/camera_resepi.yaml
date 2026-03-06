@@ -1,0 +1,16 @@
+# Camera config for RESEPI Sony A5100 (pinhole model)
+# Intrinsics scaled to match downscaled images (750x500, 1/8 of 6000x4000)
+# Original: fx=fy~13762, cx=3000, cy=2000 (estimated from FOV=24.55 deg)
+# Distortion unknown, set to zero (FAST-LIVO2 can estimate online)
+cam_model: Pinhole
+cam_width: 750
+cam_height: 500
+scale: 1.0
+cam_fx: 1720.3
+cam_fy: 1720.3
+cam_cx: 375.0
+cam_cy: 250.0
+cam_d0: 0.0
+cam_d1: 0.0
+cam_d2: 0.0
+cam_d3: 0.0

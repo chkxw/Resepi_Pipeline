@@ -1,0 +1,24 @@
+<launch>
+    <!-- FAST-LIVO2 with RESEPI: Hesai XT-32 + IMU + Sony A5100 -->
+
+    <arg name="rviz" default="false" />
+
+    <!-- Load main config -->
+    <rosparam command="load" file="$(find fast_livo)/config/fastlivo2_resepi.yaml" />
+
+    <!-- FAST-LIVO2 mapping node (loads camera config internally) -->
+    <node pkg="fast_livo" type="fastlivo_mapping" name="laserMapping" output="screen">
+        <rosparam file="$(find fast_livo)/config/camera_resepi.yaml" />
+    </node>
+
+    <!-- Decompress camera images: /camera/image/compressed -> /camera/image -->
+    <node pkg="image_transport" type="republish" name="republish"
+          args="compressed in:=/camera/image raw out:=/camera/image"
+          output="screen" respawn="true" />
+
+    <!-- Optional rviz (disabled for headless Docker) -->
+    <group if="$(arg rviz)">
+        <node launch-prefix="nice" pkg="rviz" type="rviz" name="rviz"
+              args="-d $(find fast_livo)/rviz_cfg/fast_livo2.rviz" />
+    </group>
+</launch>

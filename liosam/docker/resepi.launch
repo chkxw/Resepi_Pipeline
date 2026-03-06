@@ -1,0 +1,18 @@
+<launch>
+    <!-- LIO_SAM_6AXIS for RESEPI Hesai XT-32 + IMU + GNSS -->
+
+    <arg name="project" default="lio_sam_6axis"/>
+
+    <!-- Load config -->
+    <rosparam file="$(find lio_sam_6axis)/config/params_resepi.yaml" command="load" />
+
+    <!-- gpsOdometry: converts NavSatFix → nav_msgs/Odometry on /gps_odom -->
+    <node pkg="$(arg project)" type="$(arg project)_gpsOdometry" name="$(arg project)_gpsOdometry" output="screen" />
+
+    <!-- LIO-SAM core nodes -->
+    <node pkg="$(arg project)" type="$(arg project)_imuPreintegration" name="$(arg project)_imuPreintegration" output="screen"/>
+    <node pkg="$(arg project)" type="$(arg project)_imageProjection" name="$(arg project)_imageProjection" output="screen"/>
+    <node pkg="$(arg project)" type="$(arg project)_featureExtraction" name="$(arg project)_featureExtraction" output="screen"/>
+    <node pkg="$(arg project)" type="$(arg project)_mapOptmization" name="$(arg project)_mapOptmization" output="screen"/>
+
+</launch>
