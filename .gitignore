@@ -1,0 +1,10 @@
+*.las
+*.laz
+*.npz
+*.ply
+*.7z.*
+*.log
+*.uploading.cfg
+nksr/
+.codex/
+__pycache__/
